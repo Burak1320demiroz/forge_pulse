@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ForgePulse Dijital Üretim İkizi MVP</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --card: #111827;
+      --border: #1f2937;
+      --accent: #00d4ff;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+      --muted: #94a3b8
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden
+    }
+
+    a {
+      color: var(--accent)
+    }
+
+    /* HEADER */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 30px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      background: #0a0e1aee
+    }
+
+    .header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 12px
+    }
+
+    .header-left h1 {
+      color: var(--accent);
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(0, 212, 255, .4)
+    }
+
+    .header-left span {
+      color: var(--muted);
+      font-size: .85rem;
+      letter-spacing: 1px
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px
+    }
+
+    .model-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .75rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, .05);
+      padding: 5px 10px;
+      border-radius: 20px
+    }
+
+    .model-status .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 6px var(--success)
+    }
+
+    .backend-badge {
+      font-size: .7rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, .15);
+      color: var(--success);
+      border: 1px solid var(--success)
+    }
+
+    .backend-badge.offline {
+      background: rgba(239, 68, 68, .15);
+      color: var(--danger);
+      border-color: var(--danger)
+    }
+
+    .btn-help {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: .8rem;
+      transition: .2s
+    }
+
+    .btn-help:hover {
+      background: rgba(0, 212, 255, .1);
+      box-shadow: 0 0 10px rgba(0, 212, 255, .3)
+    }
+
+    /* SECTIONS */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 30px
+    }
+
+    .section {
+      margin-bottom: 40px;
+      animation: fadeUp .5s ease both
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      color: var(--text);
+      margin-bottom: 5px;
+      font-weight: 700
+    }
+
+    .section-sub {
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: 20px
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      transition: box-shadow .3s
+    }
+
+    .card:hover {
+      box-shadow: 0 0 20px rgba(0, 212, 255, .08)
+    }
+
+    /* ERROR BANNER */
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, .1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 10px 20px;
+      text-align: center;
+      font-size: .85rem;
+      position: sticky;
+      top: 52px;
+      z-index: 99
+    }
+
+    /* MODEL CARDS */
+    .model-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px
+    }
+
+    .model-card {
+      text-align: center;
+      padding: 20px
+    }
+
+    .model-card.best {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px rgba(0, 212, 255, .1)
+    }
+
+    .model-card .mc-name {
+      font-size: .9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .model-card .mc-best {
+      display: inline-block;
+      background: rgba(0, 212, 255, .1);
+      color: var(--accent);
+      font-size: .65rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-bottom: 8px
+    }
+
+    .mc-metrics {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px
+    }
+
+    .mc-metric {
+      text-align: center
+    }
+
+    .mc-metric .val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent)
+    }
+
+    .mc-metric .lbl {
+      font-size: .6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .chart-img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 15px
+    }
+
+    /* MODEL AI EXPLANATION */
+    .mc-explain {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(31, 41, 55, .5);
+      text-align: left;
+      position: relative
+    }
+
+    .mc-explain-title {
+      font-size: .7rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 8px
+    }
+
+    .mc-explain-box {
+      background: #0d1117;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: .75rem;
+      color: #9ca3af;
+      min-height: 60px;
+      line-height: 1.5
+    }
+
+    .mc-explain-box.loaded {
+      font-style: italic;
+      animation: fadeIn .4s ease
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    .mc-explain-loading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    .mc-explain-loading .mini-spin {
+      width: 12px;
+      height: 12px;
+      border: 2px solid rgba(0, 212, 255, .3);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite;
+      flex-shrink: 0
+    }
+
+    .mc-refresh {
+      position: absolute;
+      top: 12px;
+      right: 0;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: .65rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: .2s
+    }
+
+    .mc-refresh:hover {
+      background: rgba(0, 212, 255, .1)
+    }
+
+    /* PREDICTION PANEL */
+    .pred-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px
+    }
+
+    .slider-group {
+      margin-bottom: 14px
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      margin-bottom: 4px
+    }
+
+    .slider-header .label {
+      color: var(--muted)
+    }
+
+    .slider-header .value {
+      color: var(--accent);
+      font-weight: 600
+    }
+
+    .slider-optimal {
+      font-size: .65rem;
+      color: var(--success);
+      margin-top: 2px
+    }
+
+    .slider-impact {
+      font-size: .6rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.4;
+      display: flex;
+      gap: 10px
+    }
+
+    .slider-impact .up {
+      color: #f59e0b
+    }
+
+    .slider-impact .down {
+      color: #3b82f6
+    }
+
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, .1);
+      height: 5px;
+      border-radius: 3px;
+      outline: none
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 5px var(--accent)
+    }
+
+    .type-btns {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px
+    }
+
+    .type-btn {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .85rem;
+      transition: .2s
+    }
+
+    .type-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 212, 255, .1)
+    }
+
+    .btn {
+      padding: 10px 15px;
+      width: 100%;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: .85rem;
+      transition: .2s;
+      margin-bottom: 8px
+    }
+
+    .btn-predict {
+      background: var(--accent);
+      color: #000
+    }
+
+    .btn-ai {
+      background: var(--success);
+      color: #fff
+    }
+
+    .btn:hover {
+      opacity: .9;
+      transform: translateY(-1px)
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none
+    }
+
+    /* RESULT */
+    .result-panel .big-metric {
+      text-align: center;
+      padding: 25px;
+      background: rgba(0, 0, 0, .3);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 15px
+    }
+
+    .big-metric .title {
+      font-size: .85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px
+    }
+
+    .big-metric .value {
+      font-size: 3.5rem;
+      font-weight: 700;
+      transition: color .3s, text-shadow .3s
+    }
+
+    .big-metric .risk-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 700
+    }
+
+    .feat-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px
+    }
+
+    .feat-card {
+      background: rgba(0, 0, 0, .2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: .75rem
+    }
+
+    .feat-card .fc-name {
+      color: var(--muted);
+      margin-bottom: 3px
+    }
+
+    .feat-card .fc-val {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1rem
+    }
+
+    .feat-card .fc-opt {
+      color: var(--success);
+      font-size: .65rem;
+      margin-top: 2px
+    }
+
+    .feat-card .fc-dev {
+      font-size: .65rem;
+      margin-top: 2px
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+        text-shadow: 0 0 20px var(--danger)
+      }
+
+      50% {
+        transform: scale(1.05);
+        text-shadow: 0 0 40px var(--danger)
+      }
+
+      100% {
+        transform: scale(1);
+        text-shadow: 0 0 20px var(--danger)
+      }
+    }
+
+    .pulse {
+      animation: pulse 1.5s infinite
+    }
+
+    /* AI REPORT */
+    .llm-report {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 15px;
+      display: none
+    }
+
+    .llm-hdr {
+      background: linear-gradient(135deg, #111827, #1a2332);
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 212, 255, .12)
+    }
+
+    .llm-hdr-title {
+      font-weight: 700;
+      color: #fff;
+      font-size: .9rem
+    }
+
+    .llm-hdr-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .llm-mbadge {
+      background: rgba(0, 212, 255, .1);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: .65rem;
+      font-weight: 700
+    }
+
+    .llm-time {
+      color: var(--muted);
+      font-size: .7rem
+    }
+
+    .llm-loading {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px;
+      color: var(--muted);
+      background: #0d1117
+    }
+
+    .llm-loading .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(0, 212, 255, .3);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 1s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .llm-loading-text {
+      margin-top: 12px;
+      font-size: .85rem;
+      animation: pulse 1.5s infinite
+    }
+
+    .llm-body {
+      padding: 15px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background: #0d1117
+    }
+
+    .llm-sec {
+      border-radius: 6px;
+      padding: 12px 15px
+    }
+
+    .llm-sec-title {
+      font-size: .75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .sec-risk {
+      border-left: 4px solid var(--danger);
+      background: rgba(239, 68, 68, .04)
+    }
+
+    .sec-risk .llm-sec-title {
+      color: var(--danger)
+    }
+
+    .sec-action {
+      border-left: 4px solid var(--warning);
+      background: rgba(245, 158, 11, .04)
+    }
+
+    .sec-action .llm-sec-title {
+      color: var(--warning)
+    }
+
+    .sec-compare {
+      border-left: 4px solid var(--blue);
+      background: rgba(59, 130, 246, .04)
+    }
+
+    .sec-compare .llm-sec-title {
+      color: var(--blue)
+    }
+
+    .llm-item {
+      margin-bottom: 4px;
+      padding-left: 14px;
+      position: relative;
+      font-size: .85rem
+    }
+
+    .llm-item::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+      opacity: .7
+    }
+
+    .llm-ft {
+      background: #111827;
+      padding: 8px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border)
+    }
+
+    .llm-ft span {
+      font-size: .7rem;
+      color: var(--muted)
+    }
+
+    .llm-ft .warn {
+      font-style: italic;
+      opacity: .7
+    }
+
+    /* SCENARIOS */
+    .sc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px
+    }
+
+    .sc-card {
+      background: rgba(0, 0, 0, .2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .sc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .3)
+    }
+
+    .sc-card.active {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, .05)
+    }
+
+    .sc-title {
+      font-size: .8rem;
+      font-weight: 700
+    }
+
+    .sc-desc {
+      font-size: .65rem;
+      color: var(--muted);
+      line-height: 1.3;
+      flex-grow: 1
+    }
+
+    .sc-badge {
+      font-size: .6rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      align-self: flex-start
+    }
+
+    /* OPTIMIZATION */
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px
+    }
+
+    .opt-card {
+      padding: 20px
+    }
+
+    .opt-card-title {
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      padding-bottom: 8px
+    }
+
+    .opt-param {
+      margin-bottom: 12px
+    }
+
+    .opt-param-name {
+      font-size: .7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .opt-param-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 2px 0
+    }
+
+    .opt-param-range {
+      font-size: .6rem;
+      color: var(--muted)
+    }
+
+    .opt-note {
+      font-size: .65rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border)
+    }
+
+    .opt-failure-bar {
+      margin-top: 10px
+    }
+
+    .fail-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-size: .7rem
+    }
+
+    .fail-bar-row .bar-bg {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .fail-bar-row .bar-fill {
+      height: 100%;
+      border-radius: 4px
+    }
+
+    .critical-section {
+      margin-top: 15px
+    }
+
+    .crit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 15px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px
+    }
+
+    .crit-name {
+      font-size: .8rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-width: 180px
+    }
+
+    .crit-vals {
+      font-size: .7rem;
+      color: var(--muted);
+      flex: 1
+    }
+
+    .crit-bar-bg {
+      width: 120px;
+      height: 6px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .crit-bar-fill {
+      height: 100%;
+      background: var(--danger);
+      border-radius: 3px
+    }
+
+    /* TABLE */
+    .tbl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px
+    }
+
+    .tbl-search {
+      background: rgba(0, 0, 0, .3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: .8rem;
+      width: 250px
+    }
+
+    .tbl-stats {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .tbl-stats span {
+      font-size: .75rem;
+      color: var(--muted)
+    }
+
+    .tbl-wrap {
+      max-height: 500px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem
+    }
+
+    th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 2px solid var(--border);
+      color: var(--accent);
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 10;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, .03)
+    }
+
+    tr:nth-child(even) td {
+      background: rgba(0, 0, 0, .15)
+    }
+
+    tr:hover td {
+      background: rgba(31, 41, 55, .5)
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: .7rem;
+      font-weight: 700
+    }
+
+    .badge-danger {
+      background: rgba(239, 68, 68, .15);
+      color: var(--danger);
+      border: 1px solid var(--danger)
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, .15);
+      color: var(--success);
+      border: 1px solid var(--success)
+    }
+
+    .badge-L {
+      background: rgba(239, 68, 68, .1);
+      color: #f87171
+    }
+
+    .badge-M {
+      background: rgba(245, 158, 11, .1);
+      color: var(--warning)
+    }
+
+    .badge-H {
+      background: rgba(0, 212, 255, .1);
+      color: var(--accent)
+    }
+
+    /* FOOTER */
+    .footer {
+      text-align: center;
+      padding: 30px;
+      font-size: .75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border)
+    }
+
+    /* MODAL */
+    .modal-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, .7);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s
+    }
+
+    .modal-bg.active {
+      opacity: 1;
+      pointer-events: auto
+    }
+
+    .modal-box {
+      background: #0d1117;
+      border: 1px solid var(--accent);
+      width: 90vw;
+      max-width: 1400px;
+      height: 90vh;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      transform: scale(.95);
+      transition: .2s;
+      box-shadow: 0 0 30px rgba(0, 212, 255, .15)
+    }
+
+    .modal-bg.active .modal-box {
+      transform: scale(1)
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .modal-top h2 {
+      font-size: 1.1rem;
+      font-weight: 700
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+      transition: .2s
+    }
+
+    .modal-close:hover {
+      color: var(--danger)
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 25px;
+      padding: 20px;
+      overflow: hidden;
+      flex: 1
+    }
+
+    .modal-img {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden
+    }
+
+    .modal-img img {
+      max-height: 85vh;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 15px rgba(0, 212, 255, .2);
+      border-radius: 8px
+    }
+
+    .modal-right {
+      overflow-y: auto;
+      padding-right: 10px
+    }
+
+    .modal-right::-webkit-scrollbar {
+      width: 6px
+    }
+
+    .modal-right::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px
+    }
+
+    .modal-right h3 {
+      color: var(--accent);
+      margin: 20px 0 8px;
+      font-size: 1rem
+    }
+
+    .modal-right h3:first-child {
+      margin-top: 0
+    }
+
+    .modal-right p {
+      line-height: 1.6;
+      font-size: .85rem;
+      margin-bottom: 8px
+    }
+
+    .modal-right strong {
+      color: #fff
+    }
+
+    .modal-right code {
+      background: #1f2937;
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: .8em
+    }
+
+    .help-list {
+      list-style: none;
+      padding-left: 18px;
+      margin: 8px 0
+    }
+
+    .help-list li {
+      position: relative;
+      margin-bottom: 6px;
+      font-size: .85rem;
+      line-height: 1.5
+    }
+
+    .help-list li::before {
+      content: '›';
+      position: absolute;
+      left: -14px;
+      color: var(--accent);
+      font-weight: 700
+    }
+
+    .code-block {
+      background: #1f2937;
+      color: var(--accent);
+      padding: 12px;
+      border-radius: 6px;
+      font-size: .8rem;
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+      overflow-x: auto
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- API Key config.js dosyasından çekiliyor. config.js'yi GitHub'a yüklemeyin. -->
+  <script src="config.js"></script>
+  <script>
+    const GROQ_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+    const API = 'http://localhost:5000';
+    let modelInfo = null, optData = null, dataset = [], currentProb = 0, currentRisk = 'LOW', hasPredicted = false;
+  </script>
+
+  <!-- ERROR BANNER -->
+  <div class="error-banner" id="error-banner">⚠️ Backend bağlantısı yok — <code>python app.py</code> çalıştırın</div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>ForgePulse</h1><span>Digital Twin MVP</span>
+    </div>
+    <div class="header-right">
+      <div class="model-status"><span class="dot" id="hdr-dot"></span><span id="hdr-model">Yükleniyor...</span></div>
+      <span class="backend-badge" id="hdr-backend">Bağlanıyor</span>
+      <button class="btn-help" onclick="document.getElementById('help-modal').classList.add('active')">❓ Yardım</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ═══ BÖLÜM 1: MODEL SONUÇLARI ═══ -->
+    <div class="section" style="animation-delay:.1s" id="sec-models">
+      <div class="section-title">📊 Model Eğitim Sonuçları</div>
+      <div class="section-sub">3 model karşılaştırması — en iyi model aktif kullanılır</div>
+      <div class="model-cards" id="model-cards"></div>
+      <img class="chart-img" id="chart-img" src="" alt="Model Comparison" style="display:none">
+    </div>
+
+    <!-- ═══ BÖLÜM 2: TAHMİN PANELİ ═══ -->
+    <div class="section" style="animation-delay:.2s" id="sec-predict">
+      <div class="section-title">🔮 Arıza Tahmin Simülatörü</div>
+      <div class="section-sub">Parametreleri ayarlayın veya hazır senaryo seçin</div>
+      <div class="pred-grid">
+        <div class="card">
+          <div class="type-btns">
+            <button class="type-btn" data-type="L" onclick="setType(this)">L — Low</button>
+            <button class="type-btn active" data-type="M" onclick="setType(this)">M — Medium</button>
+            <button class="type-btn" data-type="H" onclick="setType(this)">H — High</button>
+          </div>
+          <div id="sliders-wrap"></div>
+          <button class="btn btn-predict" onclick="doPrediction()">🔮 Tahmin Et</button>
+          <button class="btn btn-ai" id="btn-ai" onclick="doAI()" disabled>🤖 AI Analiz Et</button>
+        </div>
+        <div class="result-panel">
+          <div class="big-metric card">
+            <div class="title">Tahmini Arıza Olasılığı</div>
+            <div class="value" id="pred-val">— %</div>
+            <div><span class="risk-badge" id="pred-risk" style="display:none"></span></div>
+          </div>
+          <div class="feat-cards" id="feat-cards"></div>
+          <!-- AI REPORT -->
+          <div class="llm-report" id="llm-report">
+            <div class="llm-hdr">
+              <span class="llm-hdr-title">🤖 AI Mühendis Değerlendirmesi</span>
+              <div class="llm-hdr-meta"><span class="llm-mbadge">LLaMA 4</span><span class="llm-time">Az önce</span>
+              </div>
+            </div>
+            <div class="llm-loading" id="llm-loading"><span class="spinner"></span>
+              <div class="llm-loading-text">Groq LLaMA 4 analiz ediyor...</div>
+            </div>
+            <div class="llm-body" id="llm-body"></div>
+            <div class="llm-ft"><span>Powered by Groq · LLaMA 4 Scout</span><span class="warn">⚠️ Tahminler
+                istatistiksel olup kesin bilgi içermez</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BÖLÜM 3: SENARYOLAR ═══ -->
+    <div class="section" style="animation-delay:.3s">
+      <div class="section-title">⚡ Hızlı Simülasyon Senaryoları</div>
+      <div class="section-sub">Bir kartı seçin — değerler otomatik yüklenir, tahmin çalışır</div>
+      <div class="sc-grid" id="sc-grid"></div>
+    </div>
+
+    <!-- ═══ BÖLÜM 4: OPTİMİZASYON ═══ -->
+    <div class="section" style="animation-delay:.4s" id="sec-opt">
+      <div class="section-title">🎯 Üretim Optimizasyon Rehberi</div>
+      <div class="section-sub">/api/optimization-analysis verilerinden otomatik hesaplanır</div>
+      <div class="opt-grid" id="opt-grid"></div>
+      <div class="critical-section" id="crit-section"></div>
+    </div>
+
+    <!-- ═══ BÖLÜM 5: VERİ TABLOSU ═══ -->
+    <div class="section" style="animation-delay:.5s">
+      <div class="section-title">🗄️ Ham Veri — İlk 200 Kayıt</div>
+      <div class="tbl-header">
+        <input class="tbl-search" placeholder="UDI veya Type filtrele..." oninput="filterTable(this.value)">
+        <div class="tbl-stats"><span id="tbl-total"></span><span class="badge badge-danger" id="tbl-fail-rate"></span>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>UDI</th>
+              <th>Type</th>
+              <th>RPM</th>
+              <th>Torque</th>
+              <th>Tool Wear</th>
+              <th>Air Temp</th>
+              <th>Proc Temp</th>
+              <th>Failure</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- container -->
+
+  <div class="footer">ForgePulse Digital Twin MVP · Powered by Groq + Scikit-Learn + XGBoost</div>
+
+  <!-- HELP MODAL -->
+  <div id="help-modal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h2>ForgePulse — Yardım & Dokümantasyon</h2><button class="modal-close"
+          onclick="document.getElementById('help-modal').classList.remove('active')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-img"><img src="/media/image1.png" alt="Overview"></div>
+        <div class="modal-right">
+          <h3>📄 AI4I 2020 Veri Seti Dökümanı</h3>
+          <iframe src="/media/AI4I_2020_Anatomy.pdf" width="100%" height="350"
+            style="border:1px solid var(--border);border-radius:6px">PDF görüntülenemiyor, <a
+              href="/media/AI4I_2020_Anatomy.pdf">buradan indir</a></iframe>
+
+          <h3>📊 ai4i2020.csv Hakkında</h3>
+          <p>Kaynaklardaki .csv dosyası olan ai4i2020.csv, veri setinin ana tablosunu oluşturur. Her satır, bir makinede
+            gerçekleşen tek bir üretim işlemini ve o anki sensör ölçümlerini temsil eder.</p>
+
+          <h3>Değişkenler</h3>
+          <ol class="help-list">
+            <li><strong>UID</strong> — Benzersiz sıra numarası</li>
+            <li><strong>Product ID</strong> — Ürün kodu (Örn: H29432)</li>
+            <li><strong>Type</strong> — Kalite tipi: L Düşük / M Orta / H Yüksek</li>
+            <li><strong>Air Temperature [K]</strong> — Ortam sıcaklığı (Kelvin)</li>
+            <li><strong>Process Temperature [K]</strong> — Üretim sıcaklığı (Kelvin)</li>
+            <li><strong>Rotational Speed [rpm]</strong> — Devir hızı</li>
+            <li><strong>Torque [Nm]</strong> — Dönme kuvveti</li>
+            <li><strong>Tool Wear [min]</strong> — Takım kullanım süresi</li>
+            <li><strong>Machine Failure</strong> — 0=Normal / 1=Arıza</li>
+            <li><strong>TWF</strong> — Takım Aşınması Hatası</li>
+            <li><strong>HDF</strong> — Isı Dağılımı Hatası</li>
+            <li><strong>PWF</strong> — Güç Hatası</li>
+            <li><strong>OSF</strong> — Aşırı Yüklenme Hatası</li>
+            <li><strong>RNF</strong> — Rastgele Hata</li>
+          </ol>
+
+          <h3>Örnek Satır — Normal</h3>
+          <div class="code-block">19, H29432, H, 298.8, 309.2, 1306, 54.5, 50, 0, 0,0,0,0,0</div>
+
+          <h3>Örnek Satır — Arızalı (PWF)</h3>
+          <div class="code-block">51, L47230, L, 298.9, 309.1, 2861, 4.6, 143, 1, 0,0,1,0,0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════ SLIDERS CONFIG ═══════════════════
+    const sliderDefs = [
+      {
+        id: 'air_temp', label: 'Air Temp [K]', min: 295, max: 305, step: 0.1, val: 300, key: 'Air temperature [K]',
+        up: '↑ Isınma artar, HDF riski yükselir', dn: '↓ Soğuk ortam, yoğuşma riski'
+      },
+      {
+        id: 'process_temp', label: 'Process Temp [K]', min: 305, max: 315, step: 0.1, val: 310, key: 'Process temperature [K]',
+        up: '↑ Aşırı ısınma, termal stres artar', dn: '↓ Yetersiz proses sıcaklığı'
+      },
+      {
+        id: 'rpm', label: 'Rotational Speed [rpm]', min: 1000, max: 3000, step: 1, val: 1500, key: 'Rotational speed [rpm]',
+        up: '↑ Titreşim ve aşınma artar, OSF riski', dn: '↓ Düşük verimlilik, tork yükü artar'
+      },
+      {
+        id: 'torque', label: 'Torque [Nm]', min: 3, max: 80, step: 0.1, val: 40, key: 'Torque [Nm]',
+        up: '↑ Mekanik zorlanma, PWF/OSF riski', dn: '↓ Yetersiz kesme kuvveti'
+      },
+      {
+        id: 'tool_wear', label: 'Tool Wear [min]', min: 0, max: 260, step: 1, val: 100, key: 'Tool wear [min]',
+        up: '↑ Takım körelir, TWF riski artar', dn: '↓ Taze takım, düşük risk'
+      }
+    ];
+
+    function buildSliders() {
+      const wrap = document.getElementById('sliders-wrap');
+      let html = '';
+      sliderDefs.forEach(s => {
+        let optText = '';
+        if (modelInfo && modelInfo.optimal_ranges && modelInfo.optimal_ranges[s.key]) {
+          const o = modelInfo.optimal_ranges[s.key];
+          optText = `Optimal: ${o.min} – ${o.max}`;
+        }
+        html += `<div class="slider-group">
+      <div class="slider-header"><span class="label">${s.label}</span><span class="value" id="sv-${s.id}">${s.val}</span></div>
+      <input type="range" id="sl-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}" oninput="document.getElementById('sv-${s.id}').textContent=this.value">
+      <div class="slider-optimal" id="so-${s.id}">${optText}</div>
+      <div class="slider-impact"><span class="up">${s.up}</span><span class="down">${s.dn}</span></div>
+    </div>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function setType(el) {
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function getType() { return document.querySelector('.type-btn.active').dataset.type; }
+    function getSliderVals() {
+      const v = {};
+      sliderDefs.forEach(s => v[s.id] = parseFloat(document.getElementById('sl-' + s.id).value));
+      return v;
+    }
+
+    // ═══════════════════ SCENARIOS ═══════════════════
+    const scenarios = [
+      { icon: '✅', title: 'Nominal Operasyon', desc: 'Tüm parametreler optimal aralıkta', risk: 'LOW', color: '#10b981', type: 'M', air: 300, proc: 310, rpm: 1500, torque: 40, tool: 50 },
+      { icon: '🌡️', title: 'Yüksek Sıcaklık', desc: 'Sıcaklık üst limitlerde seyrediyor', risk: 'MEDIUM', color: '#f59e0b', type: 'M', air: 304, proc: 313, rpm: 1400, torque: 45, tool: 80 },
+      { icon: '⚡', title: 'Aşırı Devir', desc: 'RPM kritik eşiğin üzerinde', risk: 'HIGH', color: '#f59e0b', type: 'L', air: 301, proc: 311, rpm: 2700, torque: 15, tool: 120 },
+      { icon: '🔧', title: 'Takım Aşınması', desc: 'Takım ömrü kritik seviyede', risk: 'CRITICAL', color: '#ef4444', type: 'L', air: 302, proc: 312, rpm: 1300, torque: 65, tool: 220 },
+      { icon: '💥', title: 'Çoklu Risk', desc: 'Birden fazla parametre alarm seviyesinde', risk: 'CRITICAL', color: '#ef4444', type: 'L', air: 304, proc: 314, rpm: 2500, torque: 68, tool: 200 },
+      { icon: '🏭', title: 'Yüksek Kalite Üretim', desc: 'H tipi ürün, düşük yük koşulları', risk: 'LOW', color: '#10b981', type: 'H', air: 298, proc: 308, rpm: 1200, torque: 30, tool: 20 }
+    ];
+
+    function buildScenarios() {
+      const g = document.getElementById('sc-grid');
+      g.innerHTML = scenarios.map((s, i) => {
+        const bc = s.risk === 'LOW' ? 'rgba(16,185,129,.2)' : s.risk === 'MEDIUM' ? 'rgba(245,158,11,.2)' : 'rgba(239,68,68,.2)';
+        return `<div class="sc-card card" style="border-left:4px solid ${s.color}" onclick="applyScenario(${i},this)">
+      <div class="sc-title">${s.icon} ${s.title}</div>
+      <div class="sc-desc">${s.desc}</div>
+      <div class="sc-badge" style="background:${bc};color:${s.color}">Beklenen: ${s.risk}</div>
+    </div>`;
+      }).join('');
+    }
+
+    function applyScenario(idx, el) {
+      const s = scenarios[idx];
+      document.querySelectorAll('.sc-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      // Set type
+      document.querySelectorAll('.type-btn').forEach(b => { b.classList.remove('active'); if (b.dataset.type === s.type) b.classList.add('active') });
+      // Set sliders
+      const map = { air_temp: s.air, process_temp: s.proc, rpm: s.rpm, torque: s.torque, tool_wear: s.tool };
+      Object.entries(map).forEach(([id, v]) => {
+        const sl = document.getElementById('sl-' + id);
+        sl.value = v;
+        document.getElementById('sv-' + id).textContent = v;
+      });
+      // Scroll + predict
+      document.getElementById('sec-predict').scrollIntoView({ behavior: 'smooth' });
+      doPrediction();
+    }
+
+    // ═══════════════════ PREDICTION ═══════════════════
+    async function doPrediction() {
+      const v = getSliderVals();
+      try {
+        const res = await fetch(API + '/api/predict', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ air_temp: v.air_temp, process_temp: v.process_temp, rpm: v.rpm, torque: v.torque, tool_wear: v.tool_wear, type: getType() })
+        });
+        const d = await res.json();
+        if (d.error) { alert(d.error); return }
+        currentProb = d.failure_probability * 100;
+        currentRisk = d.risk_level;
+        hasPredicted = true;
+        document.getElementById('btn-ai').disabled = false;
+
+        const valEl = document.getElementById('pred-val');
+        valEl.textContent = `%${currentProb.toFixed(1)}`;
+        valEl.classList.remove('pulse');
+        const riskEl = document.getElementById('pred-risk');
+        riskEl.style.display = 'inline-block';
+
+        if (currentProb < 30) { valEl.style.color = valEl.style.textShadow = ''; valEl.style.color = 'var(--success)'; riskEl.className = 'risk-badge badge-success'; riskEl.textContent = currentRisk }
+        else if (currentProb < 60) { valEl.style.color = 'var(--warning)'; riskEl.className = 'risk-badge'; riskEl.style.background = 'rgba(245,158,11,.15)'; riskEl.style.color = 'var(--warning)'; riskEl.textContent = currentRisk }
+        else if (currentProb < 80) { valEl.style.color = 'var(--warning)'; riskEl.className = 'risk-badge'; riskEl.style.background = 'rgba(245,158,11,.2)'; riskEl.style.color = 'var(--warning)'; riskEl.textContent = currentRisk }
+        else { valEl.style.color = 'var(--danger)'; valEl.classList.add('pulse'); riskEl.className = 'risk-badge badge-danger'; riskEl.textContent = currentRisk }
+
+        updateFeatCards(v);
+      } catch (e) { console.error(e) }
+    }
+
+    function updateFeatCards(v) {
+      if (!modelInfo) return;
+      const fi = modelInfo.feature_importance?.RandomForest || {};
+      const sorted = Object.entries(fi).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const fc = document.getElementById('feat-cards');
+      fc.innerHTML = sorted.map(([name, imp]) => {
+        const sl = sliderDefs.find(s => s.key === name);
+        const curVal = sl ? v[sl.id] : '?';
+        const opt = modelInfo.optimal_ranges?.[name];
+        const optVal = opt ? opt.mean.toFixed(1) : '?';
+        const dev = opt && sl ? (((curVal - opt.mean) / opt.mean) * 100).toFixed(1) : '?';
+        const devColor = Math.abs(parseFloat(dev)) > 5 ? 'var(--danger)' : 'var(--success)';
+        return `<div class="feat-card"><div class="fc-name">${name}</div><div class="fc-val">${curVal}</div>
+      <div class="fc-opt">Optimal: ${optVal}</div>
+      <div class="fc-dev" style="color:${devColor}">Sapma: ${dev}%</div></div>`;
+      }).join('');
+    }
+
+    // ═══════════════════ AI ANALYSIS ═══════════════════
+    async function doAI() {
+      if (!hasPredicted) { alert('Önce tahmin yapın'); return }
+      if (!GROQ_API_KEY || GROQ_API_KEY.includes('BURAYA')) { alert('API key eksik — dosya başını düzenleyin'); return }
+
+      const report = document.getElementById('llm-report');
+      const loading = document.getElementById('llm-loading');
+      const body = document.getElementById('llm-body');
+      report.style.display = 'block'; loading.style.display = 'flex'; body.style.display = 'none';
+
+      const v = getSliderVals();
+      const optRPM = modelInfo?.optimal_ranges?.['Rotational speed [rpm]'] || {};
+      const optTorque = modelInfo?.optimal_ranges?.['Torque [Nm]'] || {};
+      const topFeat = modelInfo?.critical_thresholds?.top3_features?.[0] || 'Torque';
+      const ds = modelInfo?.dataset_stats || {};
+
+      const sys = "Sen bir uretim muhendisi asistanisin. SADECE verilen 3 baslik formatinda Turkce yanit ver.";
+      const usr = `Senaryo: Tip=${getType()}, AirTemp=${v.air_temp}K, ProcTemp=${v.process_temp}K, RPM=${v.rpm}, Tork=${v.torque}Nm, Takim Asınması=${v.tool_wear}dk
+Tahmin: %${currentProb.toFixed(1)} ariza olasiligi, Risk: ${currentRisk}
+En kritik parametre: ${topFeat}
+Veri ozeti: ${ds.total_rows || 10000} kayit, genel ariza %${ds.failure_rate || 3.4}
+Optimal RPM araligi: ${optRPM.min || 1168}-${optRPM.max || 2886}
+Optimal Tork araligi: ${optTorque.min || 3.8}-${optTorque.max || 76.6}
+
+MUTLAKA su formatta yanit ver:
+[RISK] 2 cumle risk degerlendirmesi
+[AKSIYON] - oneri 1
+- oneri 2
+- oneri 3
+[KARSILASTIRMA] 2 cumle karsilastirma`;
+
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+          body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.5 })
+        });
+        if (!res.ok) throw new Error('API Hatasi');
+        const data = await res.json();
+        const text = data.choices[0].message.content;
+
+        const riskM = text.match(/\[R[İI]SK\]([\s\S]*?)\[AKS[İI]YON\]/i);
+        const actM = text.match(/\[AKS[İI]YON\]([\s\S]*?)\[KAR[SŞ]ILA[SŞ]TIRMA\]/i);
+        const cmpM = text.match(/\[KAR[SŞ]ILA[SŞ]TIRMA\]([\s\S]*?)$/i);
+
+        let html = '';
+        if (riskM && actM && cmpM) {
+          const items = actM[1].trim().split('\n').filter(l => l.trim()).map(l => `<div class="llm-item">${l.replace(/^-\s*/, '').trim()}</div>`).join('');
+          html = `<div class="llm-sec sec-risk"><div class="llm-sec-title">🔴 RİSK DEĞERLENDİRMESİ</div><div>${riskM[1].trim()}</div></div>
+        <div class="llm-sec sec-action"><div class="llm-sec-title">🔧 ÖNERİLEN AKSİYONLAR</div>${items}</div>
+        <div class="llm-sec sec-compare"><div class="llm-sec-title">📊 ORTALAMA İLE KARŞILAŞTIRMA</div><div>${cmpM[1].trim()}</div></div>`;
+        } else {
+          html = `<div style="white-space:pre-wrap;padding:15px">${text}</div>`;
+        }
+        loading.style.display = 'none'; body.innerHTML = html; body.style.display = 'flex';
+      } catch (e) {
+        loading.style.display = 'none'; body.innerHTML = `<div style="color:var(--danger);padding:15px">Hata: ${e.message}</div>`; body.style.display = 'block';
+      }
+    }
+
+    // ═══════════════════ MODEL CARDS ═══════════════════
+    function buildModelCards() {
+      if (!modelInfo) return;
+      const m = modelInfo.metrics;
+      const best = modelInfo.best_model;
+      const wrap = document.getElementById('model-cards');
+      wrap.innerHTML = Object.entries(m).map(([name, met]) => {
+        const isBest = name === best;
+        return `<div class="card model-card${isBest ? ' best' : ''}">
+      ${isBest ? '<div class="mc-best">⭐ Aktif Model</div>' : ''}
+      <div class="mc-name">${name}</div>
+      <div class="mc-metrics">
+        <div class="mc-metric"><div class="val">${(met.accuracy * 100).toFixed(1)}</div><div class="lbl">Accuracy</div></div>
+        <div class="mc-metric"><div class="val">${(met.f1 * 100).toFixed(1)}</div><div class="lbl">F1</div></div>
+        <div class="mc-metric"><div class="val">${(met.auc * 100).toFixed(1)}</div><div class="lbl">AUC</div></div>
+      </div>
+      <div class="mc-explain">
+        <div class="mc-explain-title">💬 Ne Anlama Geliyor?</div>
+        <button class="mc-refresh" onclick="fetchSingleExplanation('${name}')" title="Yenile">🔄 Yenile</button>
+        <div class="mc-explain-box" id="mc-exp-${name}"><div class="mc-explain-loading"><span class="mini-spin"></span>Analiz ediliyor...</div></div>
+      </div>
+    </div>`;
+      }).join('');
+      // header badge
+      const bestMet = m[best];
+      document.getElementById('hdr-model').textContent = `Model: ${best} | AUC: ${bestMet.auc.toFixed(2)}`;
+    }
+
+    // ═══════════════════ MODEL AI EXPLANATIONS ═══════════════════
+    function getModelPrompt(name, met, isBest) {
+      const acc = (met.accuracy * 100).toFixed(1);
+      const f1 = (met.f1 * 100).toFixed(1);
+      const auc = (met.auc * 100).toFixed(1);
+      let extra = '';
+      if (name === 'LogisticRegression') extra = `Ozellikle F1 ile Accuracy arasindaki buyuk farka dikkat cek.`;
+      else if (isBest) extra = `Bu en iyi modelim. Neden aktif model olarak secildigini 2 cumlede acikla.`;
+      return `Predictive maintenance modelim su sonuclari verdi:\nAccuracy: ${acc}%, F1: ${f1}%, AUC: ${auc}%\nBu modelin guclu ve zayif yonlerini 2 cumlede acikla. ${extra}`;
+    }
+
+    async function fetchSingleExplanation(name) {
+      const box = document.getElementById('mc-exp-' + name);
+      if (!box) return;
+      box.innerHTML = '<div class="mc-explain-loading"><span class="mini-spin"></span>Analiz ediliyor...</div>';
+      box.classList.remove('loaded');
+      if (!GROQ_API_KEY || GROQ_API_KEY.includes('BURAYA')) { box.innerHTML = '<em>API key eksik</em>'; return }
+      const met = modelInfo.metrics[name];
+      const isBest = name === modelInfo.best_model;
+      const sys = "Sen makine ogrenmesi uzmanisin. 2 cumleyi gecme. Turkce, sade, teknik olmayan dil. Sayilari yorumla.";
+      const usr = getModelPrompt(name, met, isBest);
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + GROQ_API_KEY },
+          body: JSON.stringify({ model: GROQ_MODEL, messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }], temperature: 0.5, max_tokens: 200 })
+        });
+        if (!res.ok) throw new Error('API hatasi');
+        const data = await res.json();
+        box.textContent = data.choices[0].message.content.trim();
+        box.classList.add('loaded');
+      } catch (e) { box.innerHTML = '<em>Aciklama yuklenemedi</em>' }
+    }
+
+    async function fetchModelExplanations() {
+      if (!modelInfo) return;
+      const names = Object.keys(modelInfo.metrics);
+      for (let i = 0; i < names.length; i++) {
+        if (i > 0) await new Promise(r => setTimeout(r, 200));
+        fetchSingleExplanation(names[i]);
+      }
+    }
+
+    // ═══════════════════ OPTIMIZATİON ═══════════════════
+    function buildOptimization() {
+      if (!optData) return;
+      const g = document.getElementById('opt-grid');
+      const feats = ['Air temperature [K]', 'Process temperature [K]', 'Rotational speed [rpm]', 'Torque [Nm]', 'Tool wear [min]'];
+      const shortNames = { 'Air temperature [K]': 'Air Temp', 'Process temperature [K]': 'Proc Temp', 'Rotational speed [rpm]': 'RPM', 'Torque [Nm]': 'Tork', 'Tool wear [min]': 'Tool Wear' };
+
+      // Kaliteli Üretim
+      let qualHtml = '<div class="opt-card-title" style="border-bottom:2px solid var(--accent);color:var(--accent)">🏆 Kaliteli Üretim</div>';
+      feats.forEach(f => {
+        const v = optData.quality_production_params?.[f] ?? '?';
+        const r = optData.optimal_ranges?.[f] || {};
+        qualHtml += `<div class="opt-param"><div class="opt-param-name">${shortNames[f] || f}</div><div class="opt-param-val" style="color:var(--accent)">${typeof v === 'number' ? v.toFixed(1) : v}</div>
+      <div class="opt-param-range">Optimal: ${r.min ?? '?'} – ${r.max ?? '?'}</div></div>`;
+      });
+      qualHtml += '<div class="opt-note">H tipi ürün, arızasız kayıtlar baz alınmıştır</div>';
+
+      // Hızlı Üretim
+      let fastHtml = '<div class="opt-card-title" style="border-bottom:2px solid var(--success);color:var(--success)">⚡ Hızlı Üretim</div>';
+      feats.forEach(f => {
+        const v = optData.fast_production_params?.[f] ?? '?';
+        const r = optData.optimal_ranges?.[f] || {};
+        fastHtml += `<div class="opt-param"><div class="opt-param-name">${shortNames[f] || f}</div><div class="opt-param-val" style="color:var(--success)">${typeof v === 'number' ? v.toFixed(1) : v}</div>
+      <div class="opt-param-range">Optimal: ${r.min ?? '?'} – ${r.max ?? '?'}</div></div>`;
+      });
+      fastHtml += '<div class="opt-note">Yüksek RPM + arızasız kayıtlar baz alınmıştır</div>';
+
+      // Tehlike
+      let dangerHtml = '<div class="opt-card-title" style="border-bottom:2px solid var(--danger);color:var(--danger)">⚠️ Tehlike Bölgesi</div>';
+      const dz = optData.danger_zone || {};
+      feats.forEach(f => {
+        const dv = dz[f] || {};
+        dangerHtml += `<div class="opt-param"><div class="opt-param-name">${shortNames[f] || f}</div><div class="opt-param-val" style="color:var(--danger)">${dv.mean ?? '?'}</div>
+      <div class="opt-param-range">Kritik eşik (Q75): ${dv.q75 ?? '?'}</div></div>`;
+      });
+      // Failure type bar chart
+      const ftc = dz.failure_type_counts || {};
+      const maxFt = Math.max(...Object.values(ftc), 1);
+      const topFt = dz.top_failure_type || '?';
+      const totalFail = Object.values(ftc).reduce((a, b) => a + b, 0) || 1;
+      dangerHtml += `<div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border)">
+    <div style="font-size:.75rem;color:var(--danger);font-weight:700;margin-bottom:8px">⚠️ En sık arıza: ${topFt} (%${((ftc[topFt] || 0) / totalFail * 100).toFixed(0)})</div>
+    <div class="opt-failure-bar">`;
+      ['TWF', 'HDF', 'PWF', 'OSF', 'RNF'].forEach(t => {
+        const pct = (ftc[t] || 0) / maxFt * 100;
+        dangerHtml += `<div class="fail-bar-row"><span style="min-width:35px">${t}</span><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:var(--danger)"></div></div><span>${ftc[t] || 0}</span></div>`;
+      });
+      dangerHtml += '</div></div>';
+      dangerHtml += '<div class="opt-note">Arızalı kayıtların istatistikleri</div>';
+
+      g.innerHTML = `<div class="card opt-card">${qualHtml}</div><div class="card opt-card">${fastHtml}</div><div class="card opt-card">${dangerHtml}</div>`;
+
+      // Critical thresholds
+      const ct = optData.critical_thresholds || {};
+      const top3 = ct.top3_features || [];
+      const diffs = ct.differences || {};
+      const maxDiff = Math.max(...Object.values(diffs), 1);
+      const csec = document.getElementById('crit-section');
+      let critHtml = '<div style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:12px">🔍 Kritik Parametreler</div>';
+      top3.forEach(f => {
+        const diff = diffs[f] || 0;
+        const normalMean = optData.optimal_ranges?.[f]?.mean || 0;
+        const dangerMean = dz[f]?.mean || 0;
+        const pct = diff / maxDiff * 100;
+        critHtml += `<div class="crit-row"><div class="crit-name">${f}</div>
+      <div class="crit-vals">Arızalı ort: ${dangerMean} | Sağlıklı ort: ${normalMean} | Fark: +${diff}</div>
+      <div class="crit-bar-bg"><div class="crit-bar-fill" style="width:${pct}%"></div></div></div>`;
+      });
+      csec.innerHTML = critHtml;
+    }
+
+    // ═══════════════════ TABLE ═══════════════════
+    function buildTable(data) {
+      dataset = data;
+      renderTable(data);
+    }
+    function renderTable(data) {
+      const tbody = document.getElementById('tbl-body');
+      tbody.innerHTML = data.map(d => {
+        const typeBadge = `<span class="badge badge-${d.Type}">${d.Type}</span>`;
+        const failBadge = d['Machine failure'] === 1 ? '<span class="badge badge-danger">Arıza</span>' : '<span class="badge badge-success">Normal</span>';
+        return `<tr><td>${d.UDI}</td><td>${typeBadge}</td><td>${d['Rotational speed [rpm]']}</td><td>${d['Torque [Nm]']}</td><td>${d['Tool wear [min]']}</td><td>${d['Air temperature [K]']}</td><td>${d['Process temperature [K]']}</td><td>${failBadge}</td></tr>`;
+      }).join('');
+    }
+    function filterTable(q) {
+      if (!q) { renderTable(dataset); return }
+      q = q.toLowerCase();
+      const filtered = dataset.filter(d => String(d.UDI).includes(q) || d.Type.toLowerCase().includes(q));
+      renderTable(filtered);
+    }
+
+    // ═══════════════════ INIT ═══════════════════
+    async function init() {
+      buildSliders();
+      buildScenarios();
+      try {
+        const [statusRes, infoRes, dataRes, optRes] = await Promise.all([
+          fetch(API + '/api/status').then(r => r.json()),
+          fetch(API + '/api/model-info').then(r => r.json()),
+          fetch(API + '/api/dataset').then(r => r.json()),
+          fetch(API + '/api/optimization-analysis').then(r => r.json())
+        ]);
+
+        // Status
+        document.getElementById('hdr-backend').textContent = statusRes.model_loaded ? 'Online' : 'Offline';
+        document.getElementById('hdr-backend').className = 'backend-badge' + (statusRes.model_loaded ? '' : ' offline');
+
+        // Model info
+        modelInfo = infoRes;
+        buildModelCards();
+        fetchModelExplanations();
+        buildSliders(); // rebuild with optimal ranges
+
+        // Chart
+        document.getElementById('chart-img').src = API + '/api/chart';
+        document.getElementById('chart-img').style.display = 'block';
+
+        // Optimization
+        optData = optRes;
+        buildOptimization();
+
+        // Dataset
+        buildTable(dataRes);
+        const ds = modelInfo.dataset_stats || {};
+        document.getElementById('tbl-total').textContent = `${ds.total_rows || '?'} toplam kayıt`;
+        document.getElementById('tbl-fail-rate').textContent = `Arıza: %${ds.failure_rate || '?'}`;
+
+      } catch (e) {
+        console.error('Backend bağlantı hatası', e);
+        document.getElementById('error-banner').style.display = 'block';
+        document.getElementById('hdr-backend').textContent = 'Offline';
+        document.getElementById('hdr-backend').className = 'backend-badge offline';
+        document.getElementById('hdr-dot').style.background = 'var(--danger)';
+      }
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
