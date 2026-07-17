@@ -1,0 +1,22 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy package config files
+COPY package*.json ./
+
+# Install dependencies (fallback to install if package-lock is missing)
+RUN npm ci || npm install
+
+# Copy the rest of the frontend files
+COPY . .
+
+# Build production bundle
+RUN npm run build
+
+EXPOSE 3000
+
+ENV NODE_ENV=production
+
+# Run production server
+CMD ["node", ".output/server/index.mjs"]

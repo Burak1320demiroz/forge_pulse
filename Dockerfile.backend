@@ -1,0 +1,21 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install OpenMP (needed for XGBoost & SHAP) and keep size small
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code and model artifacts
+COPY app.py .
+COPY data/ ./data/
+COPY media/ ./media/
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]

@@ -1,144 +1,119 @@
-# 🏭 ForgePulse — Digital Twin MVP
+# 🏭 ForgePulse — Industrial Digital Twin & xAI Platform
+
+[🇹🇷 Türkçe README için tıklayın](README_tr.md)
 
 <p align="center">
-  <em>Predictive maintenance powered by XGBoost and Groq LLaMA 4, achieving <strong>97.3% AUC accuracy</strong> in machine failure prediction.</em>
+  <em>An end-to-end Machine Learning Engineering pipeline for predictive maintenance. Powered by <strong>XGBoost</strong>, <strong>Explainable AI (LIME & SHAP)</strong>, and <strong>Groq LLaMA 4</strong>, achieving <strong>97.3% AUC</strong> in failure prediction.</em>
 </p>
 
 ---
 
-## 🚀 The ForgePulse Vision
+## 🏗️ Architecture & Engineering Vision
 
-In modern industrial environments, reactive maintenance leads to costly, unexpected downtime. **ForgePulse** transforms your production line into a proactive ecosystem. By acting as a **Digital Twin**, it continuously monitors 5 critical sensor parameters, predicts failures *before* they occur, and instantly identifies the risk levels to keep your operations running smoothly.
+**ForgePulse** is designed as a production-grade predictive maintenance ecosystem. It demonstrates best practices in **Model Training, Deployment, and Explainability (xAI)**, transforming raw sensor telemetry into actionable intelligence.
 
 ![ForgePulse Dashboard Overview](media/image1.png)
 
-### Key Capabilities:
-- **Predictive Analytics:** Transitions from reactive to predictive maintenance.
-- **Risk Assessment:** Instantly visualizes risk levels from LOW to CRITICAL.
-- **Actionable Insights:** Evaluates critical parameters such as RPM, Tool Wear, and Torque to empower decision-making.
+### Key Engineering Highlights:
+- **Decoupled Service Architecture:** A Nuxt 3 (Vue) SPA frontend consuming a Dockerized Flask REST API.
+- **Model Explainability (xAI):** Real-time inference interpretation using LIME and SHAP, bridging the gap between black-box predictions and operator trust.
+- **Generative AI Integration:** Low-latency prompt orchestration via Groq LLaMA 4 to translate complex probabilities into engineering directives.
 
 ---
 
-## 📊 The Dataset — Real-world Engineering
+## 📊 Data Engineering & Preprocessing
 
-Built upon the robust **UCI Machine Learning — AI4I 2020 Predictive Maintenance** dataset, ForgePulse is trained on industrial-grade metrics:
+The model is trained on the **UCI Machine Learning AI4I 2020** dataset, representing 10,000 data points of industrial milling machine telemetry.
 
-- **10,000 Total Records** representing a realistic manufacturing run.
-- **14 Variables** (6 features, 1 target, 5 failure types, UDI, Product ID).
-- **Realistic Anomaly Distribution** closely mirroring real factory setups with a 3.39% failure rate.
-
-**Failure Types Indexed:**
-- `HDF` (Heat Dissipation Failure) — The most common issue (115 occurrences)
-- `OSF` (Overstrain Failure)
-- `PWF` (Power Failure)
-- `TWF` (Tool Wear Failure)
-- `RNF` (Random Failure)
-
-*(For a deep dive into the dataset, see `media/AI4I_2020_Anatomy.pdf`)*
+### Feature Engineering Pipeline:
+1. **Categorical Encoding:** The `Type` variable (L, M, H) is mapped to ordinal numeric weights corresponding to material quality.
+2. **Dimensionality Reduction:** Non-predictive identifiers (`UDI`, `Product ID`) are stripped to prevent data leakage.
+3. **Scaling:** Continuous variables are standardized using `StandardScaler` to ensure uniform gradient descent and distance calculations across features with varying magnitudes (e.g., RPM vs. Temperature).
+4. **Target Variable Analysis:** The target `Machine failure` exhibits severe class imbalance (3.39% failure rate), necessitating specialized metric evaluation (F1-Score, ROC-AUC) over raw accuracy.
 
 ---
 
 ## 🧠 Machine Learning Engine
 
-ForgePulse runs three comparative models under the hood to ensure the utmost transparency, but its primary heartbeat is **XGBoost**.
+Three baseline models (Logistic Regression, Random Forest, XGBoost) were evaluated. **XGBoost** was selected as the production model due to its robust handling of non-linear relationships and built-in regularization.
 
-### Why XGBoost? ⭐
-As an ensemble algorithm that iteratively corrects errors, XGBoost proved to be the absolute best at separating healthy from faulty operations in our dataset.
+### Performance Metrics (XGBoost)
+| Metric | Score | ML Engineering Context |
+|---|---|---|
+| **Accuracy** | **98.70%** | Baseline correctness, though deceptive due to class imbalance. |
+| **Precision** | **88.89%** | High confidence in positive predictions (minimizes false alarms/downtime). |
+| **Recall** | **70.59%** | Acceptable sensitivity to actual failures; threshold tuning can optimize this. |
+| **F1 Score** | **78.69%** | Harmonic mean proving the model's resilience against the imbalanced target. |
+| **ROC-AUC** | **97.27%** | Exceptional separability between nominal and failure states. |
 
-| Metric    | Score      | What it Means |
-|-----------|------------|---------------|
-| **Accuracy**  | **98.70%** | The overall correctness of the model's predictions. |
-| **Precision** | **88.89%** | When it predicts a failure, it is highly likely to be correct. |
-| **Recall**    | **70.59%** | It successfully catches a large majority of actual failures. |
-| **F1 Score**  | **78.69%** | A balanced measure of precision and recall. |
-| **AUC**       | **97.27%** | Incredible capability to distinguish between normal and failing states. |
+### Explainable AI (xAI) Pipeline 🧠✨
+Black-box models are unacceptable in safety-critical industrial environments. ForgePulse implements a dedicated **xAI Diagnostics Layer**:
 
-*(For comparison, Random Forest scores 96.24% AUC, and Logistic Regression scores 90.04% AUC).*
+![xAI Dashboard - LIME and SHAP Visualization](media/xai_dashboard.png)
+
+- **Local Interpretable Model-agnostic Explanations (LIME):** 
+  Generates synthetic neighborhood data around the inference point to fit a linear surrogate model. Outputs exact decision rules (e.g., `Torque [Nm] > 46.80`) and their discrete probabilistic weights.
+- **SHapley Additive exPlanations (SHAP):** 
+  Leverages Game Theory to calculate the exact marginal contribution of each feature. The Flask API runs a `KernelExplainer` against a background dataset to compute real-time Shapley values, rendering the exact mathematical deviation from the expected baseline risk.
 
 ---
 
-## 📐 System Architecture
-
-ForgePulse is designed to be lightweight, incredibly fast, and independent of complex build tools. 
+## ⚙️ System Architecture & MLOps
 
 ```mermaid
 graph TD;
-    User[User Browser / index.html] -->|HTTP Fetch| FlaskAPI[app.py / Flask API];
-    FlaskAPI --> XGBoost[best_model.pkl];
-    FlaskAPI --> Scaler[scaler.pkl];
-    XGBoost --> Stats[model_info.json];
-    Stats --> Data[ai4i2020.csv];
-    FlaskAPI --> Groq[Groq API: LLaMA 4 Scout];
+    Client[Nuxt 3 SPA] -->|HTTP POST /api/predict| API[Flask REST API];
+    Client -->|HTTP POST /api/explain| API;
+    API --> Model[XGBoost Booster];
+    API --> Scaler[StandardScaler];
+    API --> Explainer[LIME & SHAP Explainers];
+    Client -->|LLaMA 4 System Prompts| Groq[Groq API];
+    
+    subgraph Docker Infrastructure
+    API
+    end
 ```
 
-- **Frontend:** Single `index.html` file using vanilla JS/CSS. Zero build required.
-- **Backend:** Flask API handling 7 endpoints for blazing fast inferences.
-- **AI Integration:** Direct connection to the Groq API providing sub-second Turkish natural language evaluations for engineering insights.
+### Artifact Management
+The training script (`tahmin.py`) serializes the finalized pipeline artifacts using `joblib`:
+- `best_model.pkl`: The compiled XGBoost booster.
+- `scaler.pkl`: The fitted preprocessing scaler.
+- `model_info.json`: Extracted dataset statistics and optimal operation bounds.
 
 ---
 
-## 🎛️ ForgePulse Dashboard Deep-Dive
+## 🚀 Quick Start (Dockerized Deployment)
 
-The user interface isn't just about showing numbers; it's an interactive diagnostic tool.
+The repository is fully Dockerized for immediate CI/CD deployment or local testing.
 
-### 1. Model Training Center
-Compares performance metrics so the operator always knows the system's confidence.
-![Model Training Results](media/model_egitim_sonucları.png)
+### 1. Launch with Docker Compose (Recommended) 🐳
+Ensure Docker is installed, then build and spin up the containers:
+```bash
+docker compose up -d --build
+```
+- **Nuxt Dashboard:** `http://localhost:3000`
+- **Flask Backend API:** `http://localhost:5000`
 
-### 2. Prediction Simulator
-Tweak 5 distinct sliders to see real-time probability shifts, risk recalculations, and AI evaluation.
-![Prediction Simulator](media/arıza_tahmin.png)
+### 2. Manual Installation
+If you prefer running the stack natively:
 
-### 3. Simulation Scenarios & Optimization Guide
-**Scenarios:** 6 distinct, pre-loaded configurations (e.g., *Tool Wear Alert*, *Nominal Operation*) for rapid demonstration and training.
-**Optimization:** Automatically calculates the *Quality*, *Speed*, and *Danger* parameter zones based on the analyzed datasets.
-![Scenarios and Optimization](media/hızlısilümasyon_uretimoptimizasyon.png)
+**Backend:**
+```bash
+pip install -r requirements.txt
+python tahmin.py  # Generates .pkl artifacts
+python app.py     # Starts API on port 5000
+```
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev       # Starts dev server
+```
 
-### 4. Raw Data Table
-A filterable view into the live dataset for verification, including critical parameters.
-![Data and Parameters](media/kritikparamaetreler_hamveri.png)
-
-### 5. Help & Documentation Modal
-Integrated help system pulling from the dataset anatomy PDF to educate operators on the fly.
-![Help and Documentation](media/yardım_dokumantasyon.png)
-
----
-
-## ⚙️ Quick Start Guide
-
-Want to run ForgePulse locally? It takes just four steps.
-
-1. **Install Dependencies:**
-   ```bash
-   pip install flask flask-cors scikit-learn xgboost pandas numpy matplotlib seaborn joblib
-   ```
-2. **Train the Model (First time only):**
-   ```bash
-   python tahmin.py
-   ```
-   *This generates the `best_model.pkl`, scaler, and necessary JSON analytics.*
-3. **Boot the API Server:**
-   ```bash
-   python app.py
-   ```
-   *The server runs locally on `http://localhost:5000`.*
-4. **Launch the Dashboard:**
-   Open `http://localhost:5000` in your browser!
-   *(Remember to slot your free `GROQ_API_KEY` into the top of `index.html` for AI analysis).*
-
----
-
-## 🗺️ Roadmap to the Future
-
-| Version   | Feature                                | Status       |
-|-----------|----------------------------------------|--------------|
-| **V1**    | Core Prediction, Dashboard, AI Insight | ✅ Delivered |
-| **V1.1**  | Anomaly Detection (Isolation Forest)   | 🔄 Planned   |
-| **V2**    | RUL (Remaining Useful Life) Prediction | 🔄 Planned   |
-| **V3**    | Live SCADA Integration                 | 📋 Backlog    |
+*(Note: Provide a valid `GROQ_API_KEY` via the UI header to enable generative engineering insights).*
 
 ---
 
 <p align="center">
-  <strong>ForgePulse Digital Twin MVP</strong> · Powered by Groq + Scikit-Learn + XGBoost
+  <strong>ForgePulse Digital Twin MVP</strong> · Crafted for Data Engineers & ML Practitioners
 </p>

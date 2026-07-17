@@ -12,9 +12,15 @@ import numpy as np
 import joblib
 import json
 import os
+import shap
+from lime.lime_tabular import LimeTabularExplainer
 
 app = Flask(__name__)
 CORS(app)
+
+lime_explainer = None
+shap_explainer = None
+all_feature_cols = ['Air temperature [K]', 'Process temperature [K]', 'Rotational speed [rpm]', 'Torque [Nm]', 'Tool wear [min]', 'Type_encoded']
 
 # ─────────────────────────── YÜKLEME ───────────────────────────
 DATA_DIR = "data"
@@ -30,8 +36,8 @@ scaler = None
 model_info = None
 
 def load_resources():
-    """Model, scaler ve model_info dosyalarını yükle"""
-    global model, scaler, model_info
+    """Model, scaler, model_info, LIME ve SHAP explainer'ları yükle"""
+    global model, scaler, model_info, lime_explainer, shap_explainer
     try:
         model = joblib.load(MODEL_PATH)
         scaler = joblib.load(SCALER_PATH)
@@ -39,9 +45,33 @@ def load_resources():
             model_info = json.load(f)
         print("✅ Model, scaler ve model_info başarıyla yüklendi.")
         print(f"   En iyi model: {model_info.get('best_model', '?')}")
+        
+        # Explainers initialization
+        df = pd.read_csv(CSV_PATH)
+        type_map = {'L': 0, 'M': 1, 'H': 2}
+        df['Type_encoded'] = df['Type'].map(type_map)
+        X = df[all_feature_cols].copy()
+        
+        lime_explainer = LimeTabularExplainer(
+            training_data=np.array(X),
+            feature_names=all_feature_cols,
+            class_names=['Normal', 'Arıza'],
+            mode='classification'
+        )
+        
+        background = X.sample(50, random_state=42)
+        background_scaled = scaler.transform(background)
+        
+        def predict_proba_class1(x):
+            return model.predict_proba(x)[:, 1]
+            
+        shap_explainer = shap.KernelExplainer(predict_proba_class1, background_scaled)
+        print("✅ LIME ve SHAP explainer'ları başarıyla hazırlandı.")
     except FileNotFoundError as e:
         print(f"⚠️  Dosya bulunamadı: {e}")
         print("   Önce 'python tahmin.py' çalıştırın!")
+    except Exception as e:
+        print(f"⚠️  Explainer hazırlama hatası: {e}")
 
 load_resources()
 
@@ -128,6 +158,69 @@ def api_predict():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+# ─────────────────────────── ENDPOINT 5B: EXPLAIN (LIME & SHAP) ───────────────────────────
+@app.route('/api/explain', methods=['POST'])
+def api_explain():
+    if model is None or scaler is None or lime_explainer is None or shap_explainer is None:
+        return jsonify({'error': 'Model veya explainer yüklenmedi. Önce python tahmin.py çalıştırın.'}), 500
+
+    data = request.get_json()
+    if not data:
+        return jsonify({'error': 'JSON body gerekli'}), 400
+
+    try:
+        # Type encode
+        type_map = {'L': 0, 'M': 1, 'H': 2}
+        type_val = type_map.get(data.get('type', 'M'), 1)
+
+        raw_instance = np.array([
+            float(data.get('air_temp', 300)),
+            float(data.get('process_temp', 310)),
+            float(data.get('rpm', 1500)),
+            float(data.get('torque', 40)),
+            float(data.get('tool_wear', 100)),
+            type_val
+        ])
+
+        # LIME Explanation
+        def predict_fn_raw(x_raw):
+            x_scaled = scaler.transform(x_raw)
+            return model.predict_proba(x_scaled)
+
+        exp = lime_explainer.explain_instance(
+            data_row=raw_instance,
+            predict_fn=predict_fn_raw,
+            num_features=len(all_feature_cols)
+        )
+        lime_list = exp.as_list()
+
+        # SHAP Explanation
+        scaled_instance = scaler.transform(raw_instance.reshape(1, -1))
+        shap_vals = shap_explainer.shap_values(scaled_instance)
+        
+        if isinstance(shap_vals, list):
+            shap_class1 = shap_vals[1][0]
+        else:
+            if len(shap_vals.shape) == 2:
+                shap_class1 = shap_vals[0]
+            else:
+                shap_class1 = shap_vals
+
+        # Format SHAP explanation
+        shap_explanation = {}
+        for name, val in zip(all_feature_cols, shap_class1):
+            shap_explanation[name] = float(val)
+
+        base_value = float(shap_explainer.expected_value)
+
+        return jsonify({
+            'lime': lime_list,
+            'shap': shap_explanation,
+            'base_value': base_value
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 # ─────────────────────────── ENDPOINT 6: OPTİMİZASYON ANALİZİ ───────────────────────────
 @app.route('/api/optimization-analysis', methods=['GET'])
 def api_optimization():
@@ -160,6 +253,7 @@ if __name__ == '__main__':
     print("  GET  /api/dataset")
     print("  GET  /api/chart")
     print("  POST /api/predict")
+    print("  POST /api/explain")
     print("  GET  /api/optimization-analysis")
     print("  GET  /media/<filename>")
     print("=" * 50 + "\n")
