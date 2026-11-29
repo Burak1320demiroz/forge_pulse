@@ -20,3 +20,13 @@ dist/
 # OS Files
 .DS_Store
 Thumbs.db
+
+# Sunumlar, yarışma şablonları ve dokümanları: repoya girmez
+sunum/
+Bi360_*
+XAI Destekli*.md
+
+# Üretilen veri ve modeller
+data/sim/
+models/
+backend/*.db

@@ -1,0 +1,51 @@
+# ForgePulse · docker compose up --build  →  arayüz http://localhost:3000 · API http://localhost:8000/docs
+# Canlı geçiş: veritabanı için bir `db` (PostgreSQL) servisi eklenip DATABASE_URL değiştirilir;
+# dil modeli için LLM_MODELS / LLM_API_BASE şirket içi Ollama/vLLM'e çevrilir. Çekirdek kod değişmez.
+name: forgepulse
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env          # GROQ_API_KEY, LLM_MODELS, DEMO_START_H (yoksa şablon metinle çalışır)
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////app/data/forgepulse.db
+    volumes:
+      - forgepulse-data:/app/data
+      - forgepulse-models:/app/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 120s    # ilk açılışta veri + model üretimi
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      # Tarayıcı API'ye bu adresten ulaşır
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://localhost:8000}
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  forgepulse-data:
+  forgepulse-models:

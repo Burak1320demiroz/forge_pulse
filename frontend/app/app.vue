@@ -1,109 +1,51 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { tr } from '@nuxt/ui/locale'
 
-const {
-  isOnline,
-  isBackendLoading,
-  modelInfo,
-  showHelpModal,
-  groqApiKey,
-  setApiKey,
-  initProject
-} = usePrediction()
+const { clock, refresh } = useSimClock()
+const route = useRoute()
+onMounted(refresh)
 
-const apiKeyInput = ref('')
-
-onMounted(async () => {
-  await initProject()
-  apiKeyInput.value = groqApiKey.value
-})
-
-const getModelStatusText = computed(() => {
-  if (isBackendLoading.value) return 'Yükleniyor...'
-  if (!isOnline.value) return 'Bağlantı Yok'
-  if (modelInfo.value) {
-    const best = modelInfo.value.best_model
-    const bestMet = modelInfo.value.metrics[best]
-    return `Model: ${best} | AUC: ${bestMet.auc.toFixed(2)}`
-  }
-  return 'Hazır'
-})
+const nav = [
+  { to: '/', label: 'Saha', icon: 'i-lucide-smartphone' },
+  { to: '/pano', label: 'Pano', icon: 'i-lucide-layout-dashboard' }
+]
+const isActive = (to: string) => (to === '/' ? route.path === '/' || route.path.startsWith('/makine') || route.path.startsWith('/sonuc') : route.path.startsWith(to))
 </script>
 
 <template>
-  <div>
-    <!-- ERROR BANNER -->
-    <div 
-      v-if="!isOnline && !isBackendLoading" 
-      class="error-banner" 
-      style="display: block"
-    >
-      ⚠️ Backend bağlantısı yok — <code>python app.py</code> çalıştırın
-    </div>
-    
-    <!-- HEADER -->
-    <div class="header">
-      <div class="header-left">
-        <h1>ForgePulse</h1>
-        <span>Digital Twin MVP</span>
-      </div>
-      <div class="header-right">
-        <!-- Groq API Key Input -->
-        <input 
-          v-model="apiKeyInput" 
-          type="password"
-          placeholder="Groq API Key girin..." 
-          style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: #fff; padding: 4px 8px; border-radius: 4px; font-family: inherit; font-size: 0.7rem; width: 160px"
-          @change="setApiKey(apiKeyInput)"
-        />
-        
-        <div class="model-status">
-          <span 
-            class="dot" 
-            :style="{ background: isOnline ? 'var(--success)' : 'var(--danger)', boxShadow: isOnline ? '0 0 6px var(--success)' : '0 0 6px var(--danger)' }"
-          ></span>
-          <span>{{ getModelStatusText }}</span>
-        </div>
-        
-        <span :class="['backend-badge', { offline: !isOnline }]">
-          {{ isOnline ? 'Online' : 'Offline' }}
-        </span>
-        
-        <button class="btn-help" @click="showHelpModal = true">
-          ❓ Yardım
-        </button>
-      </div>
-    </div>
-    
-    <div class="container">
-      <!-- BÖLÜM 1: MODEL SONUÇLARI -->
-      <ModelMetrics />
-      
-      <!-- BÖLÜM 2: TAHMİN PANELİ -->
-      <div class="section" id="sec-predict" style="animation-delay: 0.2s">
-        <div class="section-title">🔮 Arıza Tahmin Simülatörü</div>
-        <div class="section-sub">Parametreleri ayarlayın veya hazır senaryo seçin</div>
-        <div class="pred-grid">
-          <PredictionSimulator />
-          <ResultPanel />
+  <UApp :locale="tr">
+    <header class="sticky top-0 z-30 border-b border-default bg-default/95 backdrop-blur">
+      <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+        <NuxtLink to="/" class="flex min-h-12 items-center gap-2 font-condensed text-2xl font-bold text-highlighted">
+          <UIcon name="i-lucide-activity" class="size-6 text-primary" aria-hidden="true" />
+          ForgePulse
+        </NuxtLink>
+        <nav class="ml-2 flex gap-1" aria-label="Ana menü">
+          <UButton
+            v-for="n in nav"
+            :key="n.to"
+            :to="n.to"
+            :icon="n.icon"
+            :label="n.label"
+            :variant="isActive(n.to) ? 'soft' : 'ghost'"
+            :color="isActive(n.to) ? 'primary' : 'neutral'"
+            size="lg"
+          />
+        </nav>
+        <div class="ml-auto flex items-center gap-2">
+          <p v-if="clock" class="hidden text-right text-sm leading-tight sm:block">
+            <span class="block font-semibold text-highlighted">{{ fmtDateTime(clock.ts) }}</span>
+            <span class="text-muted">{{ clock.shift }}</span>
+          </p>
+          <UBadge color="neutral" variant="outline" icon="i-lucide-flask-conical" class="hidden md:inline-flex">
+            Sentetik veri
+          </UBadge>
+          <UColorModeButton size="lg" />
         </div>
       </div>
-      
-      <!-- BÖLÜM 3: SENARYOLAR -->
-      <Scenarios />
-      
-      <!-- BÖLÜM 4: OPTİMİZASYON -->
-      <OptimizationGuide />
-      
-      <!-- BÖLÜM 5: VERİ TABLOSU -->
-      <DataTable />
-    </div>
-    
-    <div class="footer">
-      ForgePulse Digital Twin MVP · Powered by Groq + Scikit-Learn + XGBoost
-    </div>
-    
-    <!-- HELP MODAL -->
-    <HelpModal />
-  </div>
+    </header>
+    <main class="mx-auto max-w-6xl px-4 pt-4 pb-32">
+      <NuxtPage />
+    </main>
+  </UApp>
 </template>

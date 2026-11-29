@@ -1,0 +1,48 @@
+{
+  "cases": 5,
+  "runs": 3,
+  "models": {
+    "GPT OSS 120B": {
+      "id": "groq/openai/gpt-oss-120b",
+      "calls": 13,
+      "non_empty": 13,
+      "latency_median_s": 1.05,
+      "latency_p90_s": 1.17,
+      "words_median": 32,
+      "within_45_words": 1.0,
+      "number_fidelity": 0.92,
+      "samples": [
+        "Risk, motor akımının normal ±%2 yerine +%3,0 artması ve son 6 saatte titreşimde +0,23 mm/s yükselmesi nedeniyle yükselmiştir. Motor yükü ve yağlamanın kontrol edilmesi, periyodik bakım sonrası yapılan benzer kontroller gibi önerilir.",
+        "Motor akımı %3 artmış, titreşim 0,23 mm/s yükselmiş, risk yükselmiş. Motor yükü ve yağlamanın kontrol edilmesi önerilir, benzer geçmişte periyodik bakım sonrası kontrol yapılmıştır."
+      ]
+    },
+    "GPT OSS 20B": {
+      "id": "groq/openai/gpt-oss-20b",
+      "calls": 15,
+      "non_empty": 15,
+      "latency_median_s": 0.48,
+      "latency_p90_s": 0.67,
+      "words_median": 30,
+      "within_45_words": 1.0,
+      "number_fidelity": 1.0,
+      "samples": [
+        "Risk, motor akımının %3,0 artışı ve titreşimin 0,23 mm/s yükselmesiyle 93/100’e ulaştı; son plansız duruş 5 gün sürmüş. Motor yükünü ve yağlamayı kontrol et, periyodik bakım sonrası kontrol prosedürünü hatırla.",
+        "Motor akımı %3,0 artış ve titreşim 0,23 mm/s yükselmesi, 5 gün önceki plansız duruşla birlikte risk skorunu 93/100’e çıkarıyor. Motor yükü ve yağlamayı kontrol et; benzer periyodik bakım sonrası kontrolleri hatırla."
+      ]
+    },
+    "Qwen 3.8 27B": {
+      "id": "groq/qwen/qwen3.8-27b",
+      "calls": 15,
+      "non_empty": 15,
+      "latency_median_s": 0.35,
+      "latency_p90_s": 0.57,
+      "words_median": 27,
+      "within_45_words": 1.0,
+      "number_fidelity": 1.0,
+      "samples": [
+        "Risk skoru 93'e yükseldi; motor akımı +%3,0 ve titreşim +0,23 mm/s değerleri normalin üzerinde. Motor yükü ve yağlama kontrolü önerilir; bu, geçmiş periyodik bakım sonrası kontrollerle uyumludur.",
+        "Motor akımındaki yüzde üç ve titreşimdeki 0,23 mm/s artış riski yükseltiyor. Motor yükü ve yağlamasını kontrol etmenizi, geçmişteki periyodik bakım sonrası kontrolleri gibi değerlendirmenizi öneririz."
+      ]
+    }
+  }
+}
